@@ -20,7 +20,6 @@
   --soft:#eaf5ef;
   --amber:#fff4da;
   --red:#fff0ef;
-  --shadow:0 12px 34px rgba(20,55,41,.08);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
@@ -46,7 +45,7 @@ button{cursor:pointer}
 .metric .num{font-size:25px;font-weight:800;margin-bottom:3px}
 .metric .label{font-size:12px;color:var(--muted)}
 .workspace{display:grid;grid-template-columns:245px 340px minmax(360px,1fr);gap:14px;min-height:610px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 34px rgba(20,55,41,.08);overflow:hidden;min-width:0}
 .panel-head{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .panel-head h2{font-size:14px;margin:0}
 .panel-body{padding:12px}
@@ -70,6 +69,9 @@ button{cursor:pointer}
 .badge.good{background:#e5f5ec;color:#15744f}
 .badge.warn{background:var(--amber);color:#89600b}
 .badge.red{background:var(--red);color:#a13c35}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;flex:none}
+.chat-row.has-unread .person strong{font-weight:800}
+.counsellor .unread-badge{margin-left:auto}
 .conversation{display:flex;flex-direction:column;min-height:610px}
 .conversation-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .conversation-head h2{font-size:14px;margin:0 0 4px}
@@ -83,15 +85,13 @@ button{cursor:pointer}
 .empty strong{display:block;color:#31483e;margin-bottom:6px}
 .notice{padding:11px 13px;border-radius:10px;background:#f5f8f6;border:1px solid var(--line);font-size:12px;color:#52645b;line-height:1.5;margin:12px 0}
 .login-wrap{max-width:430px;margin:8vh auto;padding:0 18px}
-.login-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 12px 34px rgba(20,55,41,.08)}
 .login-card h1{font-size:22px;margin:0 0 6px}
 .login-card p{font-size:13px;color:var(--muted);line-height:1.5}
 .field{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:6px 0 13px}
 .field-label{display:block;font-size:12px;font-weight:700;margin-top:8px}
 .error{color:#b33b34;font-size:12px;min-height:18px;margin:8px 0}
 .footer-note{font-size:11px;color:var(--muted);margin-top:13px;line-height:1.5}
-
-/* Reply area */
 .reply-area{padding:13px 16px;background:#fff;border-top:1px solid var(--line)}
 .reply-input{width:100%;min-height:75px;max-height:160px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.5}
 .reply-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px}
@@ -100,10 +100,7 @@ button{cursor:pointer}
 .reply-status.error{color:#b33b34}
 .reply-status.success{color:#15744f}
 .send-btn{min-width:105px}
-
-@media(max-width:1050px){
-  .workspace{grid-template-columns:220px 300px minmax(300px,1fr)}
-}
+@media(max-width:1050px){.workspace{grid-template-columns:220px 300px minmax(300px,1fr)}}
 @media(max-width:820px){
   .workspace{grid-template-columns:1fr;min-height:0}
   .panel{min-height:auto}
@@ -173,7 +170,7 @@ button{cursor:pointer}
   <div class="heading">
     <div>
       <h1>WhatsApp conversations</h1>
-      <div class="sub">One management view for the final 18 active IPS counsellors.</div>
+      <div class="sub">Management view for the final 18 active IPS counsellors.</div>
     </div>
     <div class="top-actions">
       <span class="badge warn" id="dataStatus">Loading data</span>
@@ -227,20 +224,14 @@ button{cursor:pointer}
       <div id="messages" class="messages">
         <div class="empty">
           <strong>IPS EduHub WhatsApp Monitor</strong>
-          Select a counsellor to view their WhatsApp conversations.
-          The first connected number will be selected automatically.
+          Select a counsellor, then click a customer conversation to read messages.
         </div>
       </div>
 
-      <!-- Reply box -->
       <div class="reply-area">
-        <textarea
-          id="replyInput"
-          class="reply-input"
+        <textarea id="replyInput" class="reply-input"
           placeholder="Type your WhatsApp reply here..."
-          maxlength="4096"
-          disabled
-        ></textarea>
+          maxlength="4096" disabled></textarea>
         <div class="reply-actions">
           <span class="reply-hint">Text messages only · Maximum 4096 characters</span>
           <button id="sendBtn" class="btn btn-primary send-btn" disabled>Send ↗</button>
@@ -251,8 +242,9 @@ button{cursor:pointer}
   </div>
 
   <div class="notice">
-    <strong>Current rollout:</strong>
-    The first connected counsellor number is active. Other counsellors remain listed and can be connected one at a time.
+    <strong>Unread messages:</strong>
+    Incoming customer messages and outgoing counsellor replies remain Unread until management opens that conversation.
+    Opening a conversation marks its messages as Read.
     Replies are sent using the selected counsellor's connected WhatsApp number.
   </div>
 </main>
@@ -268,6 +260,8 @@ let counsellors = [];
 let whatsappNumbers = [];
 let conversations = [];
 let customersById = new Map();
+let unreadByConversation = new Map();
+
 let selectedCounsellorId = null;
 let selectedWhatsapp = null;
 let selectedConversationId = null;
@@ -400,7 +394,7 @@ async function startDashboard() {
 
 async function loadAllData() {
   try {
-    const [cRes, wRes, convRes, custRes] = await Promise.all([
+    const [cRes, wRes, convRes, custRes, unreadRes] = await Promise.all([
       db.from('counsellors')
         .select('id,counsellor_code,counsellor_name,phone,active')
         .eq('active', true)
@@ -414,10 +408,14 @@ async function loadAllData() {
         .order('last_message_at', {ascending:false}),
 
       db.from('customers')
-        .select('id,customer_name,phone_number,course_interest,lead_source,lead_status,counsellor_id')
+        .select('id,customer_name,phone_number,course_interest,lead_source,lead_status,counsellor_id'),
+
+      db.from('messages')
+        .select('conversation_id')
+        .eq('is_read', false)
     ]);
 
-    for (const result of [cRes,wRes,convRes,custRes]) {
+    for (const result of [cRes,wRes,convRes,custRes,unreadRes]) {
       if (result.error) throw result.error;
     }
 
@@ -425,6 +423,12 @@ async function loadAllData() {
     whatsappNumbers = wRes.data || [];
     conversations = convRes.data || [];
     customersById = new Map((custRes.data || []).map(c => [c.id,c]));
+
+    unreadByConversation = new Map();
+    (unreadRes.data || []).forEach(message => {
+      const id = message.conversation_id;
+      unreadByConversation.set(id, (unreadByConversation.get(id) || 0) + 1);
+    });
 
     $('activeCount').textContent = counsellors.length;
     $('rosterCount').textContent = counsellors.length;
@@ -447,7 +451,6 @@ async function loadAllData() {
       : null;
 
     const defaultCounsellor = previous || connectedCounsellor || counsellors[0];
-
     selectedCounsellorId = defaultCounsellor ? defaultCounsellor.id : null;
 
     renderCounsellors();
@@ -489,6 +492,15 @@ function getWhatsappFor(counsellorId) {
   return candidates[0];
 }
 
+function getCounsellorUnreadCount(counsellorId) {
+  const w = getWhatsappFor(counsellorId);
+  if (!w) return 0;
+
+  return conversations
+    .filter(row => row.whatsapp_number_id === w.id)
+    .reduce((total, row) => total + (unreadByConversation.get(row.id) || 0), 0);
+}
+
 function renderCounsellors() {
   const term = $('counsellorSearch').value.trim().toLowerCase();
 
@@ -500,6 +512,7 @@ function renderCounsellors() {
     const w = getWhatsappFor(c.id);
     const active = c.id === selectedCounsellorId;
     const connected = isConnected(w);
+    const unread = getCounsellorUnreadCount(c.id);
 
     const statusText = w
       ? (connected
@@ -514,6 +527,7 @@ function renderCounsellors() {
           <strong>${esc(c.counsellor_code)} · ${esc(c.counsellor_name)}</strong>
           <small>${esc(statusText)}</small>
         </span>
+        ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
         <span class="status-dot ${connected?'good':(w?'warn':'')}"></span>
       </button>
     `;
@@ -580,9 +594,8 @@ async function loadChatsForSelectedCounsellor() {
   $('conversationCount').textContent = currentChats.length;
   renderChats();
 
-  if (currentChats.length && !selectedConversationId) {
-    await selectConversation(currentChats[0].id);
-  }
+  // Important: Do not automatically open the first conversation.
+  // Management must click a chat to mark its messages as Read.
 }
 
 function renderChats() {
@@ -600,14 +613,16 @@ function renderChats() {
     const customer = row.customer || {};
     const title = customer.customer_name || 'Unknown customer';
     const subtitle = customer.phone_number || 'No customer number';
+    const unread = unreadByConversation.get(row.id) || 0;
 
     return `
-      <button class="chat-row ${row.id===selectedConversationId?'selected':''}" data-chat="${esc(row.id)}">
+      <button class="chat-row ${row.id===selectedConversationId?'selected':''} ${unread>0?'has-unread':''}" data-chat="${esc(row.id)}">
         <span class="avatar">${esc(initials(title))}</span>
         <span class="person">
           <strong>${esc(title)}</strong>
           <div class="preview">${esc(subtitle)}${customer.course_interest?' · '+esc(customer.course_interest):''}</div>
         </span>
+        ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
         <span class="time">${esc(formatTime(row.last_message_at))}</span>
       </button>
     `;
@@ -616,6 +631,21 @@ function renderChats() {
   document.querySelectorAll('[data-chat]').forEach(btn => {
     btn.addEventListener('click', () => selectConversation(btn.dataset.chat));
   });
+}
+
+async function markConversationRead(conversationId) {
+  const { error } = await db.from('messages')
+    .update({ is_read: true })
+    .eq('conversation_id', conversationId)
+    .eq('is_read', false);
+
+  if (error) {
+    throw new Error('Could not mark messages as Read. Check messages table UPDATE permission: ' + error.message);
+  }
+
+  unreadByConversation.set(conversationId, 0);
+  renderChats();
+  renderCounsellors();
 }
 
 async function selectConversation(conversationId) {
@@ -635,8 +665,11 @@ async function selectConversation(conversationId) {
   updateReplyControls();
 
   try {
+    // Mark all incoming and outgoing messages in this conversation as Read.
+    await markConversationRead(conversationId);
+
     const { data, error } = await db.from('messages')
-      .select('id,conversation_id,provider_message_id,direction,message_type,message_text,media_url,sent_at,delivery_status,created_at')
+      .select('id,conversation_id,provider_message_id,direction,message_type,message_text,media_url,sent_at,delivery_status,created_at,is_read')
       .eq('conversation_id', conversationId)
       .order('sent_at', {ascending:true, nullsFirst:true})
       .limit(150);
@@ -762,7 +795,6 @@ async function sendMessage() {
 
     await selectConversation(selectedConversationId);
 
-    // Keep the success or warning visible after reloading messages.
     if (data.warning) {
       setReplyStatus(data.warning, 'error');
     } else {
@@ -802,6 +834,7 @@ async function logout() {
   whatsappNumbers = [];
   conversations = [];
   customersById = new Map();
+  unreadByConversation = new Map();
   currentChats = [];
   selectedConversationId = null;
   selectedCounsellorId = null;
