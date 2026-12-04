@@ -76,11 +76,52 @@ button{cursor:pointer}
 .conversation-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .conversation-head h2{font-size:14px;margin:0 0 4px}
 .conversation-head p{font-size:11px;color:var(--muted);margin:0}
-.messages{padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:400px;background:linear-gradient(#fbfdfc,#f7faf8)}
-.bubble{max-width:min(78%,560px);padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.45;box-shadow:0 2px 5px #173c2b08;overflow-wrap:anywhere;white-space:pre-wrap}
-.bubble.in{align-self:flex-start;background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
-.bubble.out{align-self:flex-end;background:#dcf5e7;border:1px solid #ccebd9;border-top-right-radius:4px}
-.bubble .meta{font-size:10px;color:#6a7c73;margin-top:6px}
+.messages{padding:18px;display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow:auto;flex:1;min-height:400px;background:linear-gradient(#fbfdfc,#f7faf8)}
+
+/* Message bubbles take only the space needed by their text */
+.messages > .bubble{
+  display:block;
+  width:fit-content;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  flex:0 0 auto;
+  padding:7px 9px;
+  margin:0;
+  border-radius:13px;
+  font-size:13px;
+  line-height:1.3;
+  box-shadow:0 2px 5px #173c2b08;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.messages > .bubble.in{
+  align-self:flex-start;
+  background:#fff;
+  border:1px solid var(--line);
+  border-top-left-radius:4px;
+}
+.messages > .bubble.out{
+  align-self:flex-end;
+  background:#dcf5e7;
+  border:1px solid #ccebd9;
+  border-top-right-radius:4px;
+}
+.messages > .bubble > div{
+  display:block;
+  width:auto;
+  height:auto;
+  min-height:0;
+  margin:0;
+  padding:0;
+  overflow-wrap:anywhere;
+}
+.messages > .bubble .meta{
+  font-size:10px;
+  color:#6a7c73;
+  margin-top:4px;
+  line-height:1.2;
+}
 .empty{padding:35px 18px;text-align:center;color:var(--muted);font-size:13px}
 .empty strong{display:block;color:#31483e;margin-bottom:6px}
 .notice{padding:11px 13px;border-radius:10px;background:#f5f8f6;border:1px solid var(--line);font-size:12px;color:#52645b;line-height:1.5;margin:12px 0}
@@ -93,7 +134,7 @@ button{cursor:pointer}
 .error{color:#b33b34;font-size:12px;min-height:18px;margin:8px 0}
 .footer-note{font-size:11px;color:var(--muted);margin-top:13px;line-height:1.5}
 .reply-area{padding:13px 16px;background:#fff;border-top:1px solid var(--line)}
-.reply-input{width:100%;height:40px;min-height:40px;max-height:40px;resize:none;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:20px}
+.reply-input{display:block;width:100%;height:40px;min-height:40px;max-height:40px;resize:none;overflow-y:hidden;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:22px}
 .reply-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px}
 .reply-hint{font-size:10px;color:var(--muted);line-height:1.4}
 .reply-status{font-size:12px;margin-top:8px;min-height:16px;color:var(--muted)}
@@ -117,34 +158,9 @@ button{cursor:pointer}
   .metrics{gap:8px}
   .metric{padding:12px}
   .metric .num{font-size:21px}
-  .bubble{max-width:90%}
+  .messages > .bubble{max-width:90%}
   .pill{display:none}
   .reply-actions{align-items:flex-end}
-}
-#replyInput {
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
-  resize: none !important;
-  overflow-y: hidden !important;
-  padding: 8px 12px !important;
-  line-height: 20px !important;
-}
-.messages .bubble {
-  display: inline-block !important;
-  width: fit-content !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-width: min(78%, 560px) !important;
-  padding: 8px 10px !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-  line-height: 1.3 !important;
-}
-
-.messages .bubble .meta {
-  margin-top: 4px !important;
-  line-height: 1.2 !important;
 }
 </style>
 </head>
@@ -619,7 +635,7 @@ async function loadChatsForSelectedCounsellor() {
   $('conversationCount').textContent = currentChats.length;
   renderChats();
 
-  // Important: Do not automatically open the first conversation.
+  // Do not automatically open the first conversation.
   // Management must click a chat to mark its messages as Read.
 }
 
@@ -690,7 +706,7 @@ async function selectConversation(conversationId) {
   updateReplyControls();
 
   try {
-    // Mark all incoming and outgoing messages in this conversation as Read.
+    // Mark incoming and outgoing messages Read only when management opens this chat.
     await markConversationRead(conversationId);
 
     const { data, error } = await db.from('messages')
